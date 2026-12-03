@@ -112,7 +112,7 @@ public class DashMod implements ModInitializer {
 
     private boolean isDashItem(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.contains("dash");
+        return data != null && data.copyTag().contains("dash");
     }
 
     // ------------------------------------------------------------------- dash
