@@ -13,6 +13,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +21,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,10 +35,16 @@ import net.minecraft.world.phys.Vec3;
 
 public class DashMod implements ModInitializer {
 
-    /** Dash distance in blocks (10 - 15 is what you asked for). */
-    public static final double DASH_DISTANCE = 12.0;
+    /** Dash distance in blocks. */
+    public static final double DASH_DISTANCE = 15.0;
     /** Cooldown in ticks (20 ticks = 1 second). */
-    public static final int COOLDOWN_TICKS = 20;
+    public static final int COOLDOWN_TICKS = 10;
+    /** Upward launch after the dash (higher = higher). */
+    public static final double UP_BOOST = 0.9;
+    /** Forward speed kept after the dash. */
+    public static final double FORWARD_BOOST = 1.0;
+    /** Slow falling after the dash, in ticks (0 = off). */
+    public static final int SLOW_FALL_TICKS = 60;
 
     @Override
     public void onInitialize() {
@@ -147,17 +156,30 @@ public class DashMod implements ModInitializer {
             if (!level.noCollision(player, moved)) break;
             travelled += step;
         }
-        if (travelled < 0.5) return;
 
         Vec3 target = start.add(dir.scale(travelled));
 
+        // Sound + particles at the start
         level.playSound(null, start.x, start.y, start.z,
-                SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0f, 1.2f);
+                SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.4f);
         level.sendParticles(ParticleTypes.CLOUD, start.x, start.y + 1, start.z, 20, 0.3, 0.5, 0.3, 0.05);
 
-        player.connection.teleport(target.x, target.y, target.z, player.getYRot(), player.getXRot());
+        if (travelled >= 0.5) {
+            player.connection.teleport(target.x, target.y, target.z, player.getYRot(), player.getXRot());
+        }
         player.fallDistance = 0;
 
+        // Launch upward (and keep some forward speed)
+        player.setDeltaMovement(dir.x * FORWARD_BOOST, UP_BOOST, dir.z * FORWARD_BOOST);
+        player.connection.send(new ClientboundSetEntityMotionPacket(player));
+
+        if (SLOW_FALL_TICKS > 0) {
+            player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, SLOW_FALL_TICKS, 0, false, false));
+        }
+
+        // Sound + particles at the end
+        level.playSound(null, target.x, target.y, target.z,
+                SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 1.0f, 1.0f);
         level.sendParticles(ParticleTypes.CLOUD, target.x, target.y + 1, target.z, 20, 0.3, 0.5, 0.3, 0.05);
     }
 }
