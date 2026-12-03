@@ -37,8 +37,8 @@ public class DashMod implements ModInitializer {
 
     /** Dash distance in blocks. */
     public static final double DASH_DISTANCE = 15.0;
-    /** Cooldown in ticks (20 ticks = 1 second). */
-    public static final int COOLDOWN_TICKS = 10;
+    /** Cooldown in ticks (20 ticks = 1 second). 200 = 10 seconds. */
+    public static final int COOLDOWN_TICKS = 200;
     /** Upward launch after the dash (higher = higher). */
     public static final double UP_BOOST = 0.9;
     /** Forward speed kept after the dash. */
@@ -83,7 +83,7 @@ public class DashMod implements ModInitializer {
 
     private ItemStack makeSword(ServerLevel level) {
         ItemStack s = new ItemStack(Items.NETHERITE_SWORD);
-        mark(s, "Dash Sword");
+        mark(s, "Voidrunner Blade", ChatFormatting.LIGHT_PURPLE);
         ench(level, s, Enchantments.SHARPNESS, 5);
         ench(level, s, Enchantments.FIRE_ASPECT, 2);
         ench(level, s, Enchantments.LOOTING, 3);
@@ -96,7 +96,7 @@ public class DashMod implements ModInitializer {
 
     private ItemStack makeSpear(ServerLevel level) {
         ItemStack s = new ItemStack(Items.NETHERITE_SPEAR);
-        mark(s, "Dash Spear");
+        mark(s, "Stormpiercer", ChatFormatting.AQUA);
         ench(level, s, Enchantments.LUNGE, 3);
         ench(level, s, Enchantments.SHARPNESS, 5);
         ench(level, s, Enchantments.FIRE_ASPECT, 2);
@@ -107,9 +107,9 @@ public class DashMod implements ModInitializer {
         return s;
     }
 
-    private void mark(ItemStack stack, String name) {
+    private void mark(ItemStack stack, String name, ChatFormatting color) {
         stack.set(DataComponents.CUSTOM_NAME,
-                Component.literal(name).withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+                Component.literal(name).withStyle(color, ChatFormatting.BOLD));
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putBoolean("dash", true));
     }
 
