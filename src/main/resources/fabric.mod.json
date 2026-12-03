@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "dashmod",
+  "version": "${version}",
+  "name": "Dash Mod",
+  "description": "Dash sword and dash spear. Shift + right click to dash. Get them with /dash sword or /dash spear.",
+  "authors": ["you"],
+  "license": "CC0-1.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dash.mod.DashMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

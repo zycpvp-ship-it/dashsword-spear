@@ -1,0 +1,7 @@
+Nederlands:
+1. Installeer Java 21 (JDK), bv. Temurin 21.
+2. Open een terminal in deze map.
+3. Windows:  gradlew.bat build
+   Mac/Linux: ./gradlew build
+4. Je jar staat in build/libs/ (gebruik de jar ZONDER "-sources").
+5. Zet de jar + Fabric API in je mods map (Minecraft 1.21.11, Fabric Loader).
